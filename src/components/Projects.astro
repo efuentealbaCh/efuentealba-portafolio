@@ -782,10 +782,17 @@ const typeColors: Record<string, string> = {
 
 <style>
   /* ---- GRID ---- */
+  /* Masonry: cada tarjeta toma solo la altura de su contenido */
   .projects-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 28px;
+    grid-auto-rows: 4px;
+    column-gap: 28px;
+    row-gap: 0;
+  }
+  .projects-grid > .project-card {
+    align-self: start;
+    margin-bottom: 28px;
   }
 
   /* ---- CARD ---- */
@@ -1708,5 +1715,27 @@ const typeColors: Record<string, string> = {
       },
       { signal },
     );
+  });
+</script>
+
+<script>
+  // Masonry que conserva el orden: cada tarjeta ocupa tantas filas de 4px como su altura,
+  // y el auto-placement de grid la coloca en la primera columna libre.
+  const ROW = 4;
+  const GAP = 28;
+  function layoutProjects() {
+    document.querySelectorAll<HTMLElement>(".projects-grid").forEach((grid) => {
+      grid.querySelectorAll<HTMLElement>(":scope > .project-card").forEach((card) => {
+        card.style.gridRowEnd = "span 1";
+        card.style.gridRowEnd = `span ${Math.max(1, Math.ceil((card.offsetHeight + GAP) / ROW))}`;
+      });
+    });
+  }
+  document.addEventListener("astro:page-load", () => {
+    layoutProjects();
+    const ro = new ResizeObserver(() => layoutProjects());
+    document.querySelectorAll(".projects-grid > .project-card").forEach((c) => ro.observe(c.querySelector(".project-body") ?? c));
+    window.addEventListener("resize", layoutProjects);
+    window.addEventListener("load", layoutProjects);
   });
 </script>
