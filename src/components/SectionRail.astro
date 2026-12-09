@@ -1,0 +1,140 @@
+---
+import { getLangFromUrl } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+
+/** Secciones de la página única, en orden de aparición (los ids son los de cada componente). */
+const sections = [
+  { id: 'hero', es: 'Inicio', en: 'Home' },
+  { id: 'experiencia', es: 'Experiencia', en: 'Experience' },
+  { id: 'proyectos', es: 'Proyectos', en: 'Projects' },
+  { id: 'habilidades', es: 'Habilidades', en: 'Skills' },
+  { id: 'sobre-mi', es: 'Sobre mí', en: 'About' },
+  { id: 'contacto', es: 'Contacto', en: 'Contact' },
+];
+---
+
+<nav class="rail" aria-label={lang === 'es' ? 'Secciones' : 'Sections'}>
+  {sections.map((s) => (
+    <a href={`#${s.id}`} class="rail-dot" data-target={s.id} aria-label={lang === 'es' ? s.es : s.en}>
+      <span class="rail-label">{lang === 'es' ? s.es : s.en}</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .rail {
+    position: fixed;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rail-dot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 24px;
+    height: 24px;
+    text-decoration: none;
+  }
+
+  .rail-dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-accent);
+    background: transparent;
+    transition: transform 0.35s var(--ease-spring), background 0.3s ease;
+  }
+
+  .rail-dot:hover::before { transform: scale(1.35); }
+
+  .rail-dot.active::before {
+    background: var(--color-accent);
+    transform: scale(1.6);
+  }
+
+  .rail-label {
+    position: absolute;
+    right: 30px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(8px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.35s var(--ease-out-expo);
+  }
+
+  .rail-dot:hover .rail-label,
+  .rail-dot:focus-visible .rail-label,
+  .rail-dot.active .rail-label {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* El label de la sección activa solo se muestra un instante: lo oculta al dejar de hacer scroll */
+  .rail-dot.active:not(:hover):not(:focus-visible) .rail-label {
+    animation: label-flash 2.4s ease forwards;
+  }
+
+  @keyframes label-flash {
+    0%, 70% { opacity: 1; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(8px); }
+  }
+
+  @media (max-width: 1100px) {
+    .rail { display: none; }
+  }
+</style>
+
+<script>
+  /**
+   * Scrollspy: marca como activa la sección que cruza el centro de la pantalla,
+   * tanto en los puntos laterales como en los enlaces del navbar.
+   */
+  let spy: IntersectionObserver | null = null;
+
+  document.addEventListener('astro:page-load', () => {
+    spy?.disconnect();
+    const sections = document.querySelectorAll<HTMLElement>('main section[id]');
+    if (!sections.length) return;
+
+    const setActive = (id: string) => {
+      document.querySelectorAll<HTMLElement>('[data-target], [data-section]').forEach((el) => {
+        const match = (el.dataset.target ?? el.dataset.section) === id;
+        el.classList.toggle('active', match);
+        if (match) el.setAttribute('aria-current', 'true');
+        else el.removeAttribute('aria-current');
+      });
+    };
+
+    spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    sections.forEach((s) => spy!.observe(s));
+
+    // Al cargar con hash (/es/#proyectos) el navegador ya desplazó la página
+    if (location.hash) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
+  });
+</script>

@@ -68,16 +68,185 @@ h4, h5, h6 {
   border-radius: 3px;
 }
 
-/* ---------- Fade-in animation ---------- */
+/* ---------- Easing tokens ---------- */
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Intensidad de las animaciones (nivel "intenso") */
+  --reveal-y: 48px;
+  --reveal-blur: 12px;
+  --reveal-dur: 1.15s;
+  --blob-o: 1.6;
+  --float: 14px;
+  --lift: -8px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+/* ---------- Fade-in animation (reveal con blur) ---------- */
 .fade-in {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transform: translateY(var(--reveal-y));
+  filter: blur(var(--reveal-blur));
+  transition:
+    opacity var(--reveal-dur) var(--ease-out-expo),
+    transform var(--reveal-dur) var(--ease-out-expo),
+    filter var(--reveal-dur) var(--ease-out-expo);
 }
 
 .fade-in.visible {
   opacity: 1;
   transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Variantes de entrada */
+.fade-in.from-left { transform: translateX(-32px); }
+.fade-in.from-right { transform: translateX(32px); }
+.fade-in.zoom { transform: scale(0.94); }
+.fade-in.from-left.visible,
+.fade-in.from-right.visible,
+.fade-in.zoom.visible { transform: none; }
+
+/* Las tarjetas combinan reveal + hover: se declara la transición completa */
+.card.fade-in {
+  transition:
+    opacity var(--reveal-dur) var(--ease-out-expo),
+    transform var(--reveal-dur) var(--ease-out-expo),
+    filter var(--reveal-dur) var(--ease-out-expo),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* Terminado el reveal, la tarjeta vuelve a una transición rápida (hover e inclinación 3D) */
+.card.fade-in.settled {
+  transition: transform 0.2s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+  transition-delay: 0s;
+}
+
+/* Cascada automática: <div data-stagger> retrasa a cada hijo .fade-in */
+[data-stagger] > .fade-in:nth-child(1) { transition-delay: 0s; }
+[data-stagger] > .fade-in:nth-child(2) { transition-delay: 0.08s; }
+[data-stagger] > .fade-in:nth-child(3) { transition-delay: 0.16s; }
+[data-stagger] > .fade-in:nth-child(4) { transition-delay: 0.24s; }
+[data-stagger] > .fade-in:nth-child(5) { transition-delay: 0.32s; }
+[data-stagger] > .fade-in:nth-child(6) { transition-delay: 0.4s; }
+[data-stagger] > .fade-in:nth-child(n + 7) { transition-delay: 0.48s; }
+
+/* ---------- Brillo que sigue al cursor (solo con mouse) ---------- */
+#cursor-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: radial-gradient(
+    520px circle at var(--gx, 50%) var(--gy, 50%),
+    color-mix(in srgb, var(--color-accent) 11%, transparent),
+    transparent 60%
+  );
+}
+@media (hover: none) {
+  #cursor-glow { display: none; }
+}
+
+/* ---------- Página única: transiciones entre secciones ---------- */
+section[id] {
+  scroll-margin-top: 68px; /* altura del navbar fijo */
+}
+
+/* El título "se asienta": arranca con tracking abierto y se cierra al entrar */
+.section-title.fade-in {
+  letter-spacing: 0.08em;
+  transition-property: opacity, transform, filter, letter-spacing;
+}
+.section-title.fade-in.visible {
+  letter-spacing: -0.02em;
+}
+
+/* Animaciones ligadas al scroll (sin JS). Solo navegadores con scroll-driven animations;
+   el resto ve el contenido directamente gracias al reveal por IntersectionObserver. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Cada sección entra "subiendo" desde abajo y se asienta mientras cruza la pantalla */
+    .section > .container {
+      animation: section-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 380px;
+    }
+
+    /* Y se aleja un poco al salir por arriba, como una página que se da vuelta */
+    .section > .container {
+      animation-name: section-rise, section-leave;
+      /* en px y no en %: las secciones altas (proyectos) estirarían el efecto por muchas pantallas */
+      animation-range: entry 0px entry 380px, exit calc(100% - 320px) exit 100%;
+      animation-fill-mode: both, both;
+    }
+
+    /* El hero se desvanece y encoge al avanzar a la siguiente sección */
+    #hero .container {
+      animation: hero-leave linear both;
+      animation-timeline: view();
+      animation-range: exit 10% exit 90%;
+    }
+    #hero .hero-blobs {
+      animation: blobs-drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes section-rise {
+  from { transform: translateY(60px) scale(0.96); opacity: 0.35; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes section-leave {
+  from { transform: none; opacity: 1; }
+  to { transform: translateY(-30px) scale(0.98); opacity: 0.4; }
+}
+@keyframes hero-leave {
+  to { transform: translateY(-60px) scale(0.94); opacity: 0; }
+}
+@keyframes blobs-drift {
+  to { transform: translateY(120px) scale(1.2); opacity: 0.2; }
+}
+
+/* ---------- Barra de progreso de scroll ---------- */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--color-accent-light), var(--color-accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 200;
+  pointer-events: none;
+}
+
+/* ---------- Transiciones entre páginas (View Transitions) ---------- */
+#navbar { view-transition-name: navbar; }
+
+::view-transition-old(root) {
+  animation: page-out 0.28s ease-in both;
+}
+::view-transition-new(root) {
+  animation: page-in 0.55s var(--ease-out-expo) 0.1s both;
+}
+::view-transition-group(navbar) {
+  animation-duration: 0s;
+}
+
+@keyframes page-out {
+  to { opacity: 0; transform: translateY(-10px); filter: blur(4px); }
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
 }
 
 /* Staggered delay helpers */
@@ -96,9 +265,22 @@ h4, h5, h6 {
 }
 
 .card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 32px rgba(107, 91, 71, 0.12);
+  transform: translateY(var(--lift));
+  box-shadow: 0 16px 40px rgba(107, 91, 71, 0.16);
   border-color: var(--color-accent-light);
+}
+
+/* Spotlight que sigue al cursor (--mx / --my los setea el script del Layout) */
+@media (hover: hover) {
+  .card:hover {
+    background:
+      radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        color-mix(in srgb, var(--color-accent) 12%, transparent),
+        transparent 60%
+      ),
+      var(--color-surface);
+  }
 }
 
 /* ---------- Tag / badge ---------- */
@@ -159,6 +341,16 @@ h4, h5, h6 {
   margin-bottom: 48px;
 }
 
+/* El divisor "se dibuja" al entrar en pantalla */
+.section-divider.fade-in {
+  transform: scaleX(0);
+  transform-origin: left;
+  filter: none;
+}
+.section-divider.fade-in.visible {
+  transform: scaleX(1);
+}
+
 /* ---------- Button ---------- */
 .btn {
   display: inline-flex;
@@ -169,8 +361,33 @@ h4, h5, h6 {
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.25s var(--ease-out-expo);
   text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Brillo que cruza el botón al pasar el cursor */
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-out-expo);
+}
+.btn:hover::before {
+  transform: translateX(120%);
+}
+.btn:active {
+  transform: translateY(0) scale(0.97);
 }
 
 .btn-primary {
@@ -179,11 +396,21 @@ h4, h5, h6 {
   border: 2px solid var(--color-accent);
 }
 
+:root[data-theme='dark'] .btn-primary {
+  color: #1C1917;
+}
+
 .btn-primary:hover {
   background: #594a39;
   border-color: #594a39;
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(107, 91, 71, 0.3);
+}
+
+:root[data-theme='dark'] .btn-primary:hover {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: #1C1917;
 }
 
 .btn-outline {

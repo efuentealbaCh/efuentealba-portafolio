@@ -116,19 +116,101 @@ const personSchema = {
         return 'light';
       };
       
-      const theme = getTheme();
-      if (theme === 'light') {
-        document.documentElement.removeAttribute('data-theme');
-      } else {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      }
+      const applyTheme = (root) => {
+        if (getTheme() === 'light') {
+          root.removeAttribute('data-theme');
+        } else {
+          root.setAttribute('data-theme', 'dark');
+        }
+      };
+
+      applyTheme(document.documentElement);
+
+      // ClientRouter reemplaza los atributos de <html> con los del documento nuevo
+      // (que no trae data-theme), así que el tema se reaplica antes del swap para
+      // que el modo oscuro sobreviva a la navegación sin parpadeo.
+      document.addEventListener('astro:before-swap', (e) => applyTheme(e.newDocument.documentElement));
     </script>
     <ClientRouter />
   </head>
   <body>
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <div id="cursor-glow" aria-hidden="true"></div>
     <slot />
 
     <script>
+      const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Listeners globales: se registran una sola vez (ClientRouter no recarga la ventana)
+      const progressBar = () => document.getElementById('scroll-progress');
+      let ticking = false;
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+            const bar = progressBar();
+            if (bar) bar.style.transform = `scaleX(${ratio})`;
+            ticking = false;
+          });
+        },
+        { passive: true }
+      );
+
+      // Spotlight en tarjetas: expone la posición del cursor como variables CSS
+      document.addEventListener(
+        'pointermove',
+        (e) => {
+          if (e.pointerType === 'touch') return;
+          const root = document.documentElement;
+          root.style.setProperty('--gx', `${e.clientX}px`);
+          root.style.setProperty('--gy', `${e.clientY}px`);
+          const card = (e.target as Element | null)?.closest?.('.card') as HTMLElement | null;
+          if (!card) return;
+          const r = card.getBoundingClientRect();
+          const x = e.clientX - r.left;
+          const y = e.clientY - r.top;
+          card.style.setProperty('--mx', `${x}px`);
+          card.style.setProperty('--my', `${y}px`);
+          // Inclinación 3D en tarjetas de proyecto, solo cuando el reveal ya terminó
+          if (card.classList.contains('project-card') && card.classList.contains('settled') && !reduceMotion()) {
+            const rx = (y / r.height - 0.5) * -7;
+            const ry = (x / r.width - 0.5) * 7;
+            card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(var(--lift))`;
+          }
+        },
+        { passive: true }
+      );
+
+      document.addEventListener('pointerout', (e) => {
+        const card = (e.target as Element | null)?.closest?.('.project-card') as HTMLElement | null;
+        if (card && !card.contains(e.relatedTarget as Node | null)) card.style.transform = '';
+      });
+
+      /** Anima un número de 0 al valor final (respeta sufijos como "+"). */
+      function countUp(el: HTMLElement) {
+        const raw = el.dataset.count ?? el.textContent ?? '';
+        const target = parseInt(raw, 10);
+        if (Number.isNaN(target)) return;
+        const suffix = raw.replace(/^\d+/, '');
+        if (reduceMotion()) {
+          el.textContent = `${target}${suffix}`;
+          return;
+        }
+        const duration = 1400;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 4);
+          el.textContent = `${Math.round(target * eased)}${suffix}`;
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+
       // Scroll animation observer for elements inside the active page
       document.addEventListener('astro:page-load', () => {
         const observer = new IntersectionObserver(
@@ -136,13 +218,18 @@ const personSchema = {
             entries.forEach((entry) => {
               if (entry.isIntersecting) {
                 entry.target.classList.add('visible');
+                if ((entry.target as HTMLElement).dataset.count) countUp(entry.target as HTMLElement);
+                observer.unobserve(entry.target);
+                const el = entry.target as HTMLElement;
+                if (el.classList.contains('card')) setTimeout(() => el.classList.add('settled'), 1500);
               }
             });
           },
           { threshold: 0.1, rootMargin: '0px 0px -60px 0px' }
         );
 
-        document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el));
+        document.querySelectorAll('.fade-in, [data-count]').forEach((el) => observer.observe(el));
+        window.dispatchEvent(new Event('scroll'));
       });
     </script>
   </body>
