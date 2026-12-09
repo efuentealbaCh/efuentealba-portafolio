@@ -53,6 +53,9 @@ const munchMateTags: TechTag[] = [
   { name: "Claude Code", customIcon: "claude" },
 ];
 
+/** Miniatura WebP liviana (generada por scripts/make-thumbs.mjs) de una captura original. */
+const thumbOf = (src: string) => src.replace("/images/", "/images/thumbs/").replace(/\.png$/i, ".webp");
+
 const munchMateImages = Array.from({ length: 18 }, (_, i) => `/images/munchmate-${i + 1}.png`);
 
 const agentOfficeTags: TechTag[] = [
@@ -532,10 +535,21 @@ const typeColors: Record<string, string> = {
             })}
           >
             <div class="project-image">
+              {proj.images[0] && (
+                <img
+                  class="project-thumb"
+                  src={thumbOf(proj.images[0])}
+                  alt=""
+                  width="720"
+                  height="405"
+                  loading={i < 3 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              )}
               <div class="project-image-inner">
                 <span
                   class="project-type-badge"
-                  style={`--badge-color: ${typeColors[proj.type] || "#6B5B47"}; background: ${typeColors[proj.type] || "#6B5B47"}22`}
+                  style={`--badge-color: ${typeColors[proj.type] || "#6B5B47"}`}
                 >
                   {proj.type}
                 </span>
@@ -815,6 +829,31 @@ const typeColors: Record<string, string> = {
     );
   }
 
+  /* La captura real reemplaza al patrón de rayas; si la imagen falla, el patrón queda de respaldo */
+  .project-thumb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    transition: transform 0.8s var(--ease-out-expo);
+  }
+  .project-card:hover .project-thumb {
+    transform: scale(1.06);
+  }
+
+  /* Degradado arriba para que la etiqueta se lea sobre cualquier captura */
+  .project-image::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 64px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.28), transparent);
+    pointer-events: none;
+    z-index: 1;
+  }
+
   .project-image-inner {
     position: absolute;
     inset: 0;
@@ -861,6 +900,10 @@ const typeColors: Record<string, string> = {
     font-weight: 500;
     /* Texto con el color del tema (contraste AA); el color del tipo va solo en el punto */
     color: var(--color-text);
+    /* Fondo sólido translúcido: la etiqueta ahora va sobre una captura, no sobre un fondo plano */
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     display: inline-flex;
     align-items: center;
     gap: 6px;
