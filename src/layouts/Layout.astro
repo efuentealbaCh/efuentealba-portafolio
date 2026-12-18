@@ -12,7 +12,7 @@ interface Props {
 
 const {
   title = 'Portafolio | Eliacer Antonio Fuentealba Chaura — Ingeniero Civil en Informática',
-  description = 'Portafolio profesional de Eliacer Antonio Fuentealba Chaura, Ingeniero Civil en Informática especializado en Backend, APIs y microservicios.',
+  description = 'Portafolio profesional de Eliacer Antonio Fuentealba Chaura, Ingeniero Civil en Informática especializado en desarrollo Full Stack, APIs y microservicios.',
   canonicalPath = '',
   noindex = false,
 } = Astro.props;
@@ -36,8 +36,8 @@ const personSchema = {
   "image": `${siteUrl}/images/og-preview.png`,
   "jobTitle": isEn ? "Software Engineer" : "Ingeniero Civil en Informática",
   "description": isEn
-    ? "Software Engineer specialized in Backend, APIs, microservices, and modern architectures with Node.js, TypeScript, and Laravel."
-    : "Ingeniero Civil en Informática especializado en Backend, APIs, microservicios y arquitecturas modernas con Node.js, TypeScript y Laravel.",
+    ? "Software Engineer specialized in Full Stack development, APIs, microservices, and modern architectures with Node.js, TypeScript, and Laravel."
+    : "Ingeniero Civil en Informática especializado en desarrollo Full Stack, APIs, microservicios y arquitecturas modernas con Node.js, TypeScript y Laravel.",
   "email": "efuentealba038@gmail.com",
   "nationality": {
     "@type": "Country",
@@ -51,7 +51,7 @@ const personSchema = {
   ],
   "knowsAbout": [
     "Node.js", "TypeScript", "PHP", "Laravel", "Lumen",
-    "Microservices", "REST APIs", "Backend Development",
+    "Microservices", "REST APIs", "Full Stack Development",
     "Software Architecture", "Claude AI", "Gemini AI"
   ]
 };
@@ -71,8 +71,8 @@ const personSchema = {
     <meta name="description" content={description} />
     <meta name="author" content="Eliacer Antonio Fuentealba Chaura" />
     <meta name="keywords" content={isEn
-      ? "Eliacer Fuentealba, Eliacer Antonio Fuentealba Chaura, Eliacer Fuentealba Chaura, Software Engineer Chile, Backend Developer, Node.js TypeScript Laravel"
-      : "Eliacer Fuentealba, Eliacer Antonio Fuentealba Chaura, Eliacer Fuentealba Chaura, Ingeniero Civil en Informática, Desarrollador Backend Chile, Node.js TypeScript Laravel"
+      ? "Eliacer Fuentealba, Eliacer Antonio Fuentealba Chaura, Eliacer Fuentealba Chaura, Software Engineer Chile, Full Stack Developer, Node.js TypeScript Laravel"
+      : "Eliacer Fuentealba, Eliacer Antonio Fuentealba Chaura, Eliacer Fuentealba Chaura, Ingeniero Civil en Informática, Desarrollador Full Stack Chile, Node.js TypeScript Laravel"
     } />
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
     {!noindex && <link rel="canonical" href={canonicalUrl} />}

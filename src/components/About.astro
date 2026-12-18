@@ -9,7 +9,7 @@ const content = {
     label: "Sobre mí",
     title: "Más allá<br />del código",
     bio1: "Soy <strong>Eliacer Fuentealba</strong>, Ingeniero Civil en Informática con mención en Tecnologías de Información, titulado de la Universidad Católica de Temuco (2019–2024).",
-    bio2: "Cuento con más de 4 años de experiencia en desarrollo Backend, especializado en APIs y microservicios con <strong>Node.js, TypeScript</strong> y frameworks PHP como <strong>Laravel y Lumen</strong>. He trabajado en entornos multi-stack con React, Docker, PostgreSQL, MongoDB y SQL Server, aplicando metodologías ágiles (Scrum, Kanban) en equipos distribuidos.",
+    bio2: "Cuento con más de 4 años de experiencia como desarrollador Full Stack, con foco en APIs y microservicios con <strong>Node.js, TypeScript</strong> y frameworks PHP como <strong>Laravel y Lumen</strong>, y en interfaces con <strong>React</strong>. He trabajado en entornos multi-stack con Docker, PostgreSQL, MongoDB y SQL Server, aplicando metodologías ágiles (Scrum, Kanban) en equipos distribuidos.",
     bio3: "Integro herramientas de <strong>Inteligencia Artificial (Claude Code, Gemini)</strong> en el ciclo de vida del desarrollo para optimizar la refactorización de código, acelerar la creación de pruebas automatizadas y mejorar la eficiencia del equipo. Trabajo con Claude Code orquestando <strong>subagentes especializados</strong> (orquestador, pm, arquitecto, ux, backend, frontend, dba, debugger, qa, reviewer, seguridad, devops y documentador), siempre con puntos de control humano. Me oriento a la entrega de <strong>código limpio y escalable</strong> y a la mejora continua de los sistemas.",
     v1_t: "Código limpio",
     v1_d: "Escribo código pensando en quien lo va a mantener, no solo en que funcione hoy.",
@@ -31,7 +31,7 @@ const content = {
     int_title: "Intereses Personales",
     interests: [
       { name: "Video Juegos", icon: "🎮" },
-      { name: "Basquetball", icon: "🏀" },
+      { name: "Básquetbol", icon: "🏀" },
       { name: "Gym", icon: "🏋️‍♂️" },
       { name: "Boxeo", icon: "🥊" },
       { name: "Lectura", icon: "📚" },
@@ -41,7 +41,7 @@ const content = {
     label: "About Me",
     title: "Beyond<br />the code",
     bio1: "I'm <strong>Eliacer Fuentealba</strong>, a Computer Civil Engineer specializing in Information Technologies, graduated from the Universidad Católica de Temuco (2019–2024).",
-    bio2: "I have over 4 years of experience in Backend development, specializing in APIs and microservices with <strong>Node.js, TypeScript</strong>, and PHP frameworks like <strong>Laravel and Lumen</strong>. I've worked in multi-stack environments with React, Docker, PostgreSQL, MongoDB, and SQL Server, applying agile methodologies (Scrum, Kanban) in distributed teams.",
+    bio2: "I have over 4 years of experience as a Full Stack developer, focused on APIs and microservices with <strong>Node.js, TypeScript</strong>, and PHP frameworks like <strong>Laravel and Lumen</strong>, plus user interfaces with <strong>React</strong>. I've worked in multi-stack environments with Docker, PostgreSQL, MongoDB, and SQL Server, applying agile methodologies (Scrum, Kanban) in distributed teams.",
     bio3: "I integrate <strong>AI tools (Claude Code, Gemini)</strong> throughout the development lifecycle to optimize code refactoring, accelerate automated test creation, and improve team efficiency. I work with Claude Code orchestrating <strong>specialized subagents</strong> (orchestrator, pm, architect, ux, backend, frontend, dba, debugger, qa, reviewer, security, devops and documenter), always with human checkpoints. I focus on delivering <strong>clean, scalable code</strong> and on the continuous improvement of the systems I contribute to.",
     v1_t: "Clean Code",
     v1_d: "I write code thinking about who will maintain it, not just making it work today.",
@@ -224,17 +224,14 @@ const c = content[lang];
     <div class="edu-section fade-in delay-400">
       <h3 class="edu-title">{c.edu_title}</h3>
       <div class="edu-grid">
-        <button
-          class="edu-item card"
-          data-doc="/certificados/titul_eliacer.pdf"
-        >
+        <a class="edu-item card" href="/certificados/titul_eliacer.pdf" target="_blank" rel="noopener" data-doc="/certificados/titul_eliacer.pdf">
           <span class="edu-badge"
             >{lang === "es" ? "🎓 Título" : "🎓 Degree"}</span
           >
           <strong
             >{
               lang === "es"
-                ? "Ingeniería Civil en Informática"
+                ? "Ingeniero Civil en Informática"
                 : "Computer Civil Engineering"
             }</strong
           >
@@ -269,8 +266,8 @@ const c = content[lang];
             >
             {c.edu_ver_doc}
           </div>
-        </button>
-        <button class="edu-item card" data-doc="/certificados/normaiso.pdf">
+        </a>
+        <a class="edu-item card" href="/certificados/normaiso.pdf" target="_blank" rel="noopener" data-doc="/certificados/normaiso.pdf">
           <span class="edu-badge"
             >{lang === "es" ? "📋 Certificación" : "📋 Certification"}</span
           >
@@ -305,8 +302,8 @@ const c = content[lang];
             >
             {c.edu_ver_cred}
           </div>
-        </button>
-        <button class="edu-item card" data-doc="/certificados/typescript.pdf">
+        </a>
+        <a class="edu-item card" href="/certificados/typescript.pdf" target="_blank" rel="noopener" data-doc="/certificados/typescript.pdf">
           <span class="edu-badge"
             >{lang === "es" ? "📋 Curso" : "📋 Course"}</span
           >
@@ -329,8 +326,8 @@ const c = content[lang];
             >
             {c.edu_ver_cred}
           </div>
-        </button>
-        <button class="edu-item card" data-doc="/certificados/pwa.pdf">
+        </a>
+        <a class="edu-item card" href="/certificados/pwa.pdf" target="_blank" rel="noopener" data-doc="/certificados/pwa.pdf">
           <span class="edu-badge"
             >{lang === "es" ? "📋 Curso" : "📋 Course"}</span
           >
@@ -353,11 +350,8 @@ const c = content[lang];
             >
             {c.edu_ver_cred}
           </div>
-        </button>
-        <button
-          class="edu-item card"
-          data-doc="/certificados/universidadweb.pdf"
-        >
+        </a>
+        <a class="edu-item card" href="/certificados/universidadweb.pdf" target="_blank" rel="noopener" data-doc="/certificados/universidadweb.pdf">
           <span class="edu-badge"
             >{lang === "es" ? "📋 Curso" : "📋 Course"}</span
           >
@@ -380,7 +374,7 @@ const c = content[lang];
             >
             {c.edu_ver_doc}
           </div>
-        </button>
+        </a>
         <div class="edu-item card">
           <span class="edu-badge"
             >{lang === "es" ? "📋 Curso" : "📋 Course"}</span
@@ -591,14 +585,16 @@ const c = content[lang];
     appearance: none;
     font-family: inherit;
     outline: none;
+    color: inherit;
+    text-decoration: none;
   }
 
-  /* Solo las tarjetas con documento (botones) son interactivas */
-  button.edu-item {
+  /* Solo las tarjetas con documento (enlaces) son interactivas */
+  a.edu-item {
     cursor: pointer;
   }
 
-  button.edu-item:hover {
+  a.edu-item:hover {
     border-color: var(--color-accent-light);
   }
 
@@ -698,7 +694,7 @@ const c = content[lang];
     triggers.forEach((trigger) => {
       trigger.addEventListener(
         "click",
-        () => {
+        (ev) => {
           const doc = trigger.getAttribute("data-doc");
           const docTitle =
             trigger.querySelector("strong")?.textContent || defaultTitle;
@@ -706,6 +702,8 @@ const c = content[lang];
           if (doc && modalBody) {
             // Solo se abren documentos propios del sitio (evita inyección vía data-doc)
             if (!/^\/(certificados\/|CV_)/.test(doc)) return;
+            // Con JS se abre en el modal; sin JS el enlace abre el PDF en otra pestaña
+            ev.preventDefault();
 
             // Evita que el timer de un cierre previo vacíe el documento recién cargado
             if (clearTimer !== undefined) {

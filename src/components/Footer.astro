@@ -1,8 +1,9 @@
 ---
-import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { getLangFromUrl, useTranslations, useTranslatedPath } from '../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const home = useTranslatedPath(lang)('/');
 const year = new Date().getFullYear();
 ---
 
@@ -14,7 +15,7 @@ const year = new Date().getFullYear();
         <span class="footer-role">{t('hero.title')}</span>
       </div>
       <p class="footer-copy">© {year} Eliacer Fuentealba · {t('footer.rights')}</p>
-      <a href="#" class="back-top" aria-label={t('footer.back_to_top')}>
+      <a href={`${home}#hero`} class="back-top" aria-label={t('footer.back_to_top')}>
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
       </a>
     </div>

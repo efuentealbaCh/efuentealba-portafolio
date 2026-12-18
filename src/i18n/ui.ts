@@ -16,7 +16,7 @@ export const ui = {
     "nav.descargar_cv": "Descargar CV",
     "hero.available": "Disponible para nuevos proyectos",
     "hero.title": "Ingeniero Civil en Informática",
-    "hero.subtitle": "Backend Developer",
+    "hero.subtitle": "Full Stack Developer",
     "hero.description":
       "Especializado en APIs, microservicios y arquitecturas modernas con Node.js, TypeScript y PHP (Laravel/Lumen). Integro herramientas de IA (Claude Code, Gemini) para optimizar refactorización, pruebas automatizadas y productividad del equipo.",
     "hero.view_projects": "Ver proyectos",
@@ -37,7 +37,7 @@ export const ui = {
     "nav.descargar_cv": "Download CV",
     "hero.available": "Available for new projects",
     "hero.title": "Computer Civil Engineer",
-    "hero.subtitle": "Backend Developer",
+    "hero.subtitle": "Full Stack Developer",
     "hero.description":
       "Specialized in APIs, microservices, and modern architectures with Node.js, TypeScript and PHP (Laravel/Lumen). I integrate AI tools (Claude Code, Gemini) to optimize refactoring, automated testing and team productivity.",
     "hero.view_projects": "View projects",
